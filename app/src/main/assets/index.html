@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Typing Master Pro — Remington GAIL, Inscript & English</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --header: #0f172a;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --active-bg: #dcfce7;
+    --active-border: #16a34a;
+    --active-text: #14532d;
+    --correct-text: #15803d;
+    --wrong-text: #dc2626;
+    --wrong-bg: #fee2e2;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans Devanagari", "Mangal", "Lohit Devanagari", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--header);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: #16a34a; color: #fff; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+  .brand small { display: block; font-size: 11px; color: #94a3b8; }
+  .header-btns { display: flex; gap: 6px; }
+  .btn-sm {
+    border: 1px solid #334155; background: #1e293b; color: #e2e8f0;
+    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm.active { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+  main {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .mode-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 9px 6px; border-radius: 8px; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: 0.15s;
+  }
+  .mode-tab.active {
+    background: var(--header); color: #fff;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.2);
+  }
+
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--surface); padding: 10px; border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .control-group { display: flex; align-items: center; gap: 6px; flex: 1 1 160px; }
+  .control-group label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  select {
+    width: 100%; padding: 7px 8px; border-radius: 8px;
+    border: 1px solid var(--border); background: #f8fafc;
+    font-size: 13px; color: var(--text); font-family: inherit;
+  }
+  .action-btn {
+    border: none; padding: 8px 12px; border-radius: 8px;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .btn-primary { background: #16a34a; color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: #0f172a; }
+  .btn-danger { background: #dc2626; color: #fff; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .stat-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .stat-val.timer { color: #2563eb; }
+  .stat-val.wpm { color: #15803d; }
+  .stat-val.wrong { color: #dc2626; }
+
+  .passage-box {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    height: 195px;
+    overflow-y: auto;
+    line-height: 2.05;
+    font-size: 21px;
+    user-select: none;
+    scroll-behavior: smooth;
+  }
+  .word {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 2px 3px;
+    border-radius: 6px;
+    transition: background-color 0.1s, color 0.1s;
+  }
+  .word.active {
+    background-color: var(--active-bg);
+    color: var(--active-text);
+    border: 2px solid var(--active-border);
+    font-weight: 700;
+  }
+  .word.active.typing-error {
+    background-color: var(--wrong-bg);
+    color: var(--wrong-text);
+    border: 2px solid var(--wrong-text);
+  }
+  .word.correct {
+    color: var(--correct-text);
+  }
+  .word.wrong {
+    color: var(--wrong-text);
+    background-color: var(--wrong-bg);
+    font-weight: 700;
+    text-decoration: underline wavy #dc2626;
+  }
+
+  .input-area {
+    display: flex; gap: 8px; align-items: stretch;
+  }
+  #typingInput {
+    flex: 1;
+    padding: 13px 14px;
+    font-size: 20px;
+    font-family: inherit;
+    border: 2px solid #16a34a;
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+  }
+  #typingInput.mismatch {
+    border-color: #dc2626;
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  .engine-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; font-size: 12px; color: var(--muted);
+    padding: 0 4px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px; border-radius: 999px; font-weight: 700; font-size: 11px;
+    background: #dcfce7; color: #166534;
+  }
+  .badge.red { background: #fee2e2; color: #991b1b; }
+
+  .vk-container {
+    background: #1e293b; border-radius: 12px; padding: 10px;
+    color: #fff; display: none;
+  }
+  .vk-container.show { display: block; }
+  .vk-row { display: flex; gap: 4px; justify-content: center; margin-bottom: 4px; }
+  .vk-key {
+    flex: 1; min-width: 24px; max-width: 58px;
+    background: #334155; border: 1px solid #475569; border-radius: 6px;
+    padding: 4px 2px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    user-select: none;
+  }
+  .vk-key:active { background: #16a34a; }
+  .vk-key .k-en { font-size: 9px; color: #94a3b8; }
+  .vk-key .k-hi { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+  .vk-key .k-sh { font-size: 10px; color: #fbbf24; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.7);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 560px;
+    max-height: 88vh; overflow-y: auto; padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+  .modal h2 { margin: 0 0 10px; font-size: 18px; }
+  .result-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .result-item {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+  }
+  .result-item small { color: var(--muted); display: block; font-size: 11px; font-weight: 700; }
+  .result-item strong { font-size: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  td.err { color: #dc2626; font-weight: 700; }
+  td.exp { color: #15803d; font-weight: 700; }
+  textarea {
+    width: 100%; min-height: 120px; padding: 10px; font-size: 16px;
+    font-family: inherit; border: 1px solid var(--border); border-radius: 10px;
+  }
+  @media (max-width: 560px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .passage-box { font-size: 19px; height: 175px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">TM</div>
+    <div>
+      <h1>Typing Master Pro</h1>
+      <small>Remington GAIL • Inscript • English</small>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="btn-sm" id="btnToggleVK">Keyboard Map</button>
+    <button class="btn-sm" id="btnCustom">Custom Text</button>
+  </div>
+</header>
+
+<main>
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="gail">Remington GAIL</button>
+    <button class="mode-tab" data-mode="inscript">Hindi Inscript</button>
+    <button class="mode-tab" data-mode="english">English QWERTY</button>
+  </div>
+
+  <div class="controls-bar">
+    <div class="control-group" style="flex: 2 1 220px;">
+      <label for="lessonSelect">Lesson:</label>
+      <select id="lessonSelect"></select>
+    </div>
+    <div class="control-group" style="flex: 1 1 115px;">
+      <label for="timerSelect">Timer:</label>
+      <select id="timerSelect">
+        <option value="60">1 Min</option>
+        <option value="120">2 Min</option>
+        <option value="300" selected>5 Min</option>
+        <option value="600">10 Min</option>
+        <option value="900">15 Min</option>
+        <option value="0">No Limit</option>
+      </select>
+    </div>
+    <button class="action-btn btn-secondary" id="btnPause">Pause</button>
+    <button class="action-btn btn-primary" id="btnReset">Restart</button>
+    <button class="action-btn btn-danger" id="btnFinish">Finish</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Time</div>
+      <div class="stat-val timer" id="statTimer">05:00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Net WPM</div>
+      <div class="stat-val wpm" id="statWpm">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-val" id="statAcc">100%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Correct</div>
+      <div class="stat-val wpm" id="statCorrect">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Wrong</div>
+      <div class="stat-val wrong" id="statWrong">0</div>
+    </div>
+  </div>
+
+  <div class="engine-bar">
+    <div>
+      <span class="badge">● Green = Typing Word</span>
+      <span class="badge red">● Red = Wrong Word</span>
+    </div>
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+      <input type="checkbox" id="chkBuiltinEngine" checked />
+      Built-in OTG / PC Keyboard Remapper
+    </label>
+  </div>
+
+  <div class="passage-box" id="passageBox"></div>
+
+  <div class="input-area">
+    <input
+      type="text"
+      id="typingInput"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="Start typing the green highlighted word and press Space..."
+    />
+  </div>
+
+  <div class="vk-container" id="vkContainer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+      <span id="vkTitle" style="font-weight:700;color:#86efac;">Layout Reference (Tap key to insert)</span>
+      <button class="btn-sm" id="btnShiftToggle">Shift: OFF</button>
+    </div>
+    <div id="vkRows"></div>
+  </div>
+</main>
+
+<!-- Result Modal -->
+<div class="modal-backdrop" id="resultModal">
+  <div class="modal">
+    <h2>Typing Test Result</h2>
+    <div class="result-grid">
+      <div class="result-item"><small>Net Speed</small><strong id="resNetWpm" style="color:#15803d;">0 WPM</strong></div>
+      <div class="result-item"><small>Gross Speed</small><strong id="resGrossWpm">0 WPM</strong></div>
+      <div class="result-item"><small>Accuracy</small><strong id="resAcc">0%</strong></div>
+      <div class="result-item"><small>Correct / Wrong Words</small><strong id="resWords">0 / 0</strong></div>
+    </div>
+    <div id="mistakeSection"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+      <button class="action-btn btn-secondary" id="btnCloseResult">Close</button>
+      <button class="action-btn btn-primary" id="btnTryAgain">Practice Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Paragraph Modal -->
+<div class="modal-backdrop" id="customModal">
+  <div class="modal">
+    <h2>Add Custom Paragraph</h2>
+    <p style="font-size:13px;color:#64748b;margin-top:0;">Paste any Hindi (Unicode/Mangal) or English paragraph below to practice with timer and Green/Red word highlighting.</p>
+    <textarea id="customTextArea" placeholder="Paste your paragraph here..."></textarea>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+      <button class="action-btn btn-secondary" id="btnCancelCustom">Cancel</button>
+      <button class="action-btn btn-primary" id="btnApplyCustom">Start Custom Lesson</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LESSONS = {
+  gail: [
+    {
+      title: "Lesson 1: Home Row (क ह र स य मात्राएँ)",
+      text: "कर कह रस कस हर सर करक हरक सरक यक कहकर रहकर करहर रसक कसकर हरसर कसरत कहकर हरकत रहकर कसकर सरसर कहकर रहकर कसक हरक सरक करक रसह कसक रहकर हरकर सरक करक"
+    },
+    {
+      title: "Lesson 2: Top Row (म त ज ल न प व च)",
+      text: "मन तन जन वन पल चल नल जल कल मल तप जप चप नप लप कमल नमन चमन पवन वतन जतन लगन मगन चलन पलट सरल तरल नगर डगर परम चरम नरम गरम करम जनम मरण हरण चरण"
+    },
+    {
+      title: "Lesson 3: Bottom Row & Vowels (अ इ उ ए ग ब द)",
+      text: "अब इस उस एक गज बद गद दब सब कब जब तब अब तक अगद गगन बदन गबन दमन अमन अमर अगर मगर अगरबत्ती बदल बगल बदला कदम गदम अजब गजब सबक दबदबा उधर इधर ऊपर अंदर"
+    },
+    {
+      title: "Lesson 4: Matra & Common Hindi Words",
+      text: "भारत विकास शिक्षा समय नियम कार्य दिवस जिला प्रदेश नगर ग्राम शासन कार्यालय आदेश पत्र सूचना सेवा लाभ योजना सुविधा प्रगति एकता सत्य धर्म कर्म लक्ष्य परिश्रम सफलता प्रयास अनुशासन"
+    },
+    {
+      title: "Lesson 5: Paragraph 1 — समय का महत्व",
+      text: "समय हमारे जीवन की सबसे अमूल्य संपत्ति है। जो व्यक्ति समय का सही उपयोग करता है वह जीवन में निश्चित रूप से सफलता प्राप्त करता है। बीता हुआ समय कभी वापस नहीं आता इसलिए हमें प्रत्येक क्षण का सदुपयोग करना चाहिए। नियमित अभ्यास और अनुशासन से कठिन से कठिन कार्य भी सरल बन जाता है। विद्यार्थियों को अपना समय सारणी के अनुसार बांटना चाहिए और प्रतिदिन अध्ययन व टाइपिंग का अभ्यास करना चाहिए।"
+    },
+    {
+      title: "Lesson 6: Paragraph 2 — कार्यालयीन एवं प्रशासनिक अभ्यास",
+      text: "कार्यालय के सभी कर्मचारियों को सूचित किया जाता है कि समस्त अभिलेखों का संधारण समय सीमा के भीतर पूर्ण किया जाए। सभी आवेदनों का निराकरण पारदर्शी एवं त्वरित गति से किया जाना आवश्यक है। प्रतिदिन प्राप्त होने वाले पत्रों की प्रविष्टि पंजी में दर्ज कर संबंधित शाखा प्रभारी के समक्ष प्रस्तुत की जाए। शासन के निर्देशों का पालन करते हुए जनसामान्य को बेहतर सेवाएं प्रदान करना हम सभी का प्रमुख दायित्व है।"
+    },
+    {
+      title: "Lesson 7: Paragraph 3 — डिजिटल इंडिया और कंप्यूटर शिक्षा",
+      text: "आधुनिक युग में कंप्यूटर और इंटरनेट का महत्व निरंतर बढ़ता जा रहा है। आज बैंकिंग शिक्षा स्वास्थ्य और सरकारी सेवाओं में डिजिटल माध्यम का व्यापक उपयोग हो रहा है। कंप्यूटर पर हिंदी और अंग्रेजी टाइपिंग की शुद्ध गति होना प्रत्येक प्रतियोगी परीक्षा के लिए अत्यंत उपयोगी है। नियमित अभ्यास से न केवल गति बढ़ती है बल्कि अशुद्धियां भी कम होती हैं। सही उंगली की स्थिति और एकाग्रता अच्छी टाइपिंग की कुंजी है।"
+    },
+    {
+      title: "Lesson 8: Paragraph 4 — CPCT / SSC Exam Speed Passage",
+      text: "भारत एक विशाल एवं विविधताओं से भरा हुआ देश है जहाँ विभिन्न भाषाएं संस्कृतियाँ और परंपराएं एक साथ निवास करती हैं। संविधान ने देश के सभी नागरिकों को समान अधिकार और कर्तव्य प्रदान किए हैं। लोकतांत्रिक व्यवस्था में प्रशासन का मुख्य उद्देश्य समाज के अंतिम व्यक्ति तक विकास की योजनाओं का लाभ पहुँचाना है। तकनीकी विकास के कारण आज ग्रामीण क्षेत्रों में भी ऑनलाइन सेवाओं की पहुँच आसान हो गई है। युवाओं को कौशल विकास और नवाचार के माध्यम से राष्ट्र निर्माण में सक्रिय योगदान देना चाहिए। परिश्रम ईमानदारी और निरंतर सीखने की प्रवृत्ति ही उज्ज्वल भविष्य का आधार है।"
+    }
+  ],
+  inscript: [
+    {
+      title: "Lesson 1: Home Row (प र क त च ट मात्राएँ)",
+      text: "कर पर तर चर कट पट रट तट पक तक चक टक कटक पटक रटक चटक परक तरक करक टपक चपक रपक पटकन लटकन कतरन परतर करकर चरचर टरटर परकर तककर चककर"
+    },
+    {
+      title: "Lesson 2: Top Row (ब ह ग द ज ड)",
+      text: "जब तब गज बज हद मद दब गद जग डग डब बगदद गजब बदहद दबदबा जद गदगद बड़बड़ डगमग हरदम गरदन दरजन बरतन गरज बरस जगत भगत नगर डगर"
+    },
+    {
+      title: "Lesson 3: Bottom Row (म न व ल स य)",
+      text: "मन वन तन धन जन नल चल फल कल बल सल यम सम कम नम लय नय वय समय नियम वनम नमन चमन पवन लगन मगन नयन चयन शयन वचन भजन लवन सवन"
+    },
+    {
+      title: "Lesson 4: Common Words (Inscript Practice)",
+      text: "हिंदी भारत सरकार विभाग सूचना पत्रिका आवेदन प्रमाण पत्र वेतनमान सेवा नियम परीक्षा अभ्यास गति शुद्धता कंप्यूटर कीबोर्ड प्रणाली तकनीक विकास योजना निर्माण सहयोग सफलता"
+    },
+    {
+      title: "Lesson 5: Paragraph 1 — पर्यावरण संरक्षण",
+      text: "पर्यावरण हमारे जीवन का आधार है। स्वच्छ वायु शुद्ध जल और हरे भरे वृक्ष मनुष्य तथा समस्त जीव जंतुओं के अस्तित्व के लिए आवश्यक हैं। बढ़ते प्रदूषण और वनों की कटाई से प्रकृति का संतुलन प्रभावित हो रहा है। हम सभी का कर्तव्य है कि अधिक से अधिक पौधे लगाएं जल का संरक्षण करें और प्लास्टिक का उपयोग कम करें। स्वच्छ और हरित पर्यावरण ही आने वाली पीढ़ियों के लिए सबसे बड़ा उपहार होगा।"
+    },
+    {
+      title: "Lesson 6: Paragraph 2 — अनुशासन और सफलता",
+      text: "जीवन के किसी भी क्षेत्र में सफलता प्राप्त करने के लिए अनुशासन सबसे महत्वपूर्ण गुण है। अनुशासित व्यक्ति अपने लक्ष्यों को स्पष्ट रूप से निर्धारित करता है और उन्हें प्राप्त करने के लिए निरंतर प्रयास करता है। प्रकृति भी हमें अनुशासन की शिक्षा देती है क्योंकि सूर्य समय पर उदय और अस्त होता है तथा ऋतुएं अपने निश्चित क्रम में परिवर्तित होती हैं। नियमित दिनचर्या से मन शांत रहता है और कार्यक्षमता में वृद्धि होती है।"
+    },
+    {
+      title: "Lesson 7: Paragraph 3 — सरकारी सेवा और पारदर्शिता",
+      text: "वर्तमान समय में ई-गवर्नेंस प्रणाली ने सरकारी कार्यालयों के कामकाज को अत्यंत सरल और पारदर्शी बना दिया है। नागरिक घर बैठे अनेक प्रमाण पत्र और सेवाएं ऑनलाइन प्राप्त कर सकते हैं। दस्तावेजों के डिजिटलीकरण से समय की बचत होती है और त्रुटियों की संभावना कम हो जाती है। प्रत्येक कर्मचारी को कंप्यूटर संचालन एवं हिंदी यूनिकोड टाइपिंग में दक्ष होना चाहिए ताकि जनसेवा का कार्य सुचारू रूप से संचालित हो सके।"
+    },
+    {
+      title: "Lesson 8: Paragraph 4 — CPCT / Inscript Exam Passage",
+      text: "शिक्षा किसी भी समाज और राष्ट्र की प्रगति का सबसे सशक्त माध्यम है। गुणवत्तापूर्ण शिक्षा व्यक्ति के व्यक्तित्व का सर्वांगीण विकास करती है और उसे आत्मनिर्भर बनाती है। विद्यालयों में पुस्तकीय ज्ञान के साथ साथ नैतिक मूल्यों विज्ञान और तकनीकी कौशल का प्रशिक्षण भी अनिवार्य है। जब युवा शिक्षित और कौशल संपन्न होते हैं तो देश की अर्थव्यवस्था मजबूत होती है। हमें निरंतर अध्ययन और अभ्यास के माध्यम से अपने ज्ञान को अद्यतन रखते हुए समाज के उत्थान में सहभागी बनना चाहिए।"
+    }
+  ],
+  english: [
+    {
+      title: "Lesson 1: Home Row (ASDF JKL;)",
+      text: "ask sad dad lad fad fall all hall shall flask glass dash lash sash salad alfalfa flask asks falls dads lads alas half flash slash lass"
+    },
+    {
+      title: "Lesson 2: Top Row (QWERTY UIOP)",
+      text: "quit wire type power quite route tower write prior quote pretty poetry report export import proper quiet upper outer equip power trip wire"
+    },
+    {
+      title: "Lesson 3: Bottom Row (ZXCV BNM)",
+      text: "zone zero zebra zoom calm cave move name combine number member common branch cabin zebra mix box next text exam exact civic vivid"
+    },
+    {
+      title: "Lesson 4: High-Frequency Exam Words",
+      text: "about above after again against almost always among another answer around because before between both bring build business change country course different during early enough every example family"
+    },
+    {
+      title: "Lesson 5: Paragraph 1 — The Power of Daily Practice",
+      text: "Consistent daily practice is the most reliable way to build typing speed and accuracy. Rather than rushing through words and making repeated mistakes, focus first on placing each finger on the correct home row key. Once your muscle memory becomes steady, your typing rhythm improves naturally. Just fifteen minutes of focused practice every day can raise your speed from twenty words per minute to over fifty words per minute within a few weeks."
+    },
+    {
+      title: "Lesson 6: Paragraph 2 — Office Administration & Digital Records",
+      text: "Modern offices rely heavily on accurate digital documentation, clear communication, and organized record keeping. Clerks, data entry operators, and administrative officers prepare letters, spreadsheets, notices, and official reports every day. Fast and error-free typing saves valuable time and reduces rework during audits or inspections. Maintaining clarity in formatting and double-checking numbers ensures dependable public service delivery."
+    },
+    {
+      title: "Lesson 7: Paragraph 3 — Technology & Modern Learning",
+      text: "Digital technology has transformed how students and professionals learn new skills across the world. Online libraries, interactive practice apps, and mobile devices allow anyone to study from home at their own pace. However, technology delivers the best results only when paired with self-discipline and curiosity. Setting clear weekly milestones and reviewing past errors helps learners make steady, measurable progress."
+    },
+    {
+      title: "Lesson 8: Paragraph 4 — SSC / CPCT Full Speed Test Passage",
+      text: "Effective time management is an essential habit for both academic success and professional growth. Every individual receives the same twenty-four hours in a day, yet some people accomplish remarkable results while others feel constantly rushed. The difference lies in planning priorities before starting the day and avoiding unnecessary distractions. Breaking complex goals into smaller actionable steps makes large projects easier to complete on schedule. When discipline becomes part of your daily routine, productivity increases while stress decreases significantly."
+    }
+  ]
+};
+
+// Remington GAIL (Mangal Unicode) keymaps
+const GAIL_NORMAL = {
+  '`':'ृ', '1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','0':'0','-':';','=':'त्र',
+  'q':'ु','w':'ू','e':'म','r':'त','t':'ज','y':'ल','u':'न','i':'प','o':'व','p':'च','[':'ख्',']':',','\\':'?',
+  'a':'ं','s':'े','d':'क','f':'ि','g':'ह','h':'ी','j':'र','k':'ा','l':'स',';':'य',"'":'श्',
+  'z':'्र','x':'ग','c':'ब','v':'अ','b':'इ','n':'द','m':'उ',',':'ए','.':'ण्','/':'ध्'
+};
+const GAIL_SHIFT = {
+  '~':'़','!':'!','@':'/','#':'रु','$':'+','%':':','^':'‘','&':'-','*':'’','(':'(', ')':'द्ध','_':'ऋ','+':'्',
+  'Q':'फ','W':'ॅ','E':'म्','R':'त्','T':'ज्','Y':'ल्','U':'न्','I':'प्','O':'व्','P':'च्','{':'क्ष्','}':'द्व','|':'|',
+  'A':'।','S':'ै','D':'क्','F':'थ्','G':'ळ','H':'भ्','J':'श्र','K':'ज्ञ','L':'स्',':':'रू','"':'ष्',
+  'Z':'र्','X':'ग्','C':'ब्','V':'ट','B':'ठ','N':'छ','M':'ड','<':'ढ','>':'झ','?':'घ्'
+};
+
+// Inscript (Hindi Unicode) keymaps
+const INSCRIPT_NORMAL = {
+  '`':'ॊ','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','0':'0','-':'-','=':'ृ',
+  'q':'ौ','w':'ै','e':'ा','r':'ी','t':'ू','y':'ब','u':'ह','i':'ग','o':'द','p':'ज','[':'ड',']':'़','\\':'ॉ',
+  'a':'ो','s':'े','d':'्','f':'ि','g':'ु','h':'प','j':'र','k':'क','l':'त',';':'च',"'":'ट',
+  'z':'ॆ','x':'ं','c':'म','v':'न','b':'व','n':'ल','m':'स',',':',','.':'.','/':'य'
+};
+const INSCRIPT_SHIFT = {
+  '~':'ऒ','!':'ऍ','@':'ॅ','#':'्र','$':'र्','%':'ज्ञ','^':'त्र','&':'क्ष','*':'श्र','(':'(',')':')','_':'ः','+':'ऋ',
+  'Q':'औ','W':'ऐ','E':'आ','R':'ई','T':'ऊ','Y':'भ','U':'ङ','I':'घ','O':'ध','P':'झ','{':'ढ','}':'ञ','|':'ऑ',
+  'A':'ओ','S':'ए','D':'अ','F':'इ','G':'उ','H':'फ','J':'ऱ','K':'ख','L':'थ',':':'छ','"':'ठ',
+  'Z':'ऎ','X':'ँ','C':'ण','V':'ऩ','B':'ऴ','N':'ळ','M':'श','<':'ष','>':'।','?':'य़'
+};
+
+const VK_ROWS_DEF = [
+  ['q','w','e','r','t','y','u','i','o','p','[',']'],
+  ['a','s','d','f','g','h','j','k','l',';',"'"],
+  ['z','x','c','v','b','n','m',',','.','/']
+];
+const SHIFT_PAIR = {
+  'q':'Q','w':'W','e':'E','r':'R','t':'T','y':'Y','u':'U','i':'I','o':'O','p':'P','[':'{',']':'}',
+  'a':'A','s':'S','d':'D','f':'F','g':'G','h':'H','j':'J','k':'K','l':'L',';':':',"'":'"',
+  'z':'Z','x':'X','c':'C','v':'V','b':'B','n':'N','m':'M',',':'<','.':'>','/':'?'
+};
+
+let currentMode = 'gail';
+let currentLessonIdx = 0;
+let customText = null;
+let words = [];
+let wordStates = []; // 'pending', 'correct', 'wrong'
+let typedHistory = [];
+let currentIndex = 0;
+let started = false;
+let paused = false;
+let finished = false;
+let totalSeconds = 300;
+let remainingSeconds = 300;
+let elapsedSeconds = 0;
+let timerInterval = null;
+let totalKeystrokes = 0;
+let pendingShortI = false; // for Remington GAIL 'f' (ि) pre-base entry
+let vkShift = false;
+
+const passageBox = document.getElementById('passageBox');
+const typingInput = document.getElementById('typingInput');
+const lessonSelect = document.getElementById('lessonSelect');
+const timerSelect = document.getElementById('timerSelect');
+const statTimer = document.getElementById('statTimer');
+const statWpm = document.getElementById('statWpm');
+const statAcc = document.getElementById('statAcc');
+const statCorrect = document.getElementById('statCorrect');
+const statWrong = document.getElementById('statWrong');
+const chkBuiltinEngine = document.getElementById('chkBuiltinEngine');
+
+function isDevanagariConsonant(ch) {
+  if (!ch) return false;
+  const code = ch.charCodeAt(0);
+  return (code >= 0x0915 && code <= 0x0939) || (code >= 0x0958 && code <= 0x095F);
+}
+
+function applyGailInput(currentVal, key) {
+  const mapped = (key in GAIL_SHIFT) ? GAIL_SHIFT[key] : GAIL_NORMAL[key];
+  if (mapped === undefined) return currentVal;
+
+  // Handle pre-base 'ि' (f)
+  if (key === 'f') {
+    pendingShortI = true;
+    return currentVal;
+  }
+
+  // Handle Reph 'र्' (Z) -> place before last consonant cluster
+  if (key === 'Z') {
+    if (currentVal.endsWith('इ')) {
+      return currentVal.slice(0, -1) + 'ई';
+    }
+    if (!currentVal) return 'र्';
+    let i = currentVal.length - 1;
+    // Skip trailing matras/anusvara/nukta
+    while (i >= 0 && !isDevanagariConsonant(currentVal[i])) i--;
+    if (i < 0) return currentVal + 'र्';
+    // Move back over conjuncts (C + ् + C)
+    while (i >= 2 && currentVal[i - 1] === '्' && isDevanagariConsonant(currentVal[i - 2])) {
+      i -= 2;
+    }
+    return currentVal.slice(0, i) + 'र्' + currentVal.slice(i);
+  }
+
+  let nextVal = currentVal;
+
+  // Smart combinations
+  if (mapped === 'ा') {
+    if (nextVal.endsWith('अ')) {
+      nextVal = nextVal.slice(0, -1) + 'आ';
+      return flushShortI(nextVal);
+    }
+    // Half consonant + 'ा' completes the full consonant (Remington GAIL rule)
+    if (nextVal.endsWith('्') && nextVal.length >= 2 && isDevanagariConsonant(nextVal[nextVal.length - 2])) {
+      nextVal = nextVal.slice(0, -1);
+      return flushShortI(nextVal);
+    }
+  } else if (mapped === 'े') {
+    if (nextVal.endsWith('आ')) return nextVal.slice(0, -1) + 'ओ';
+    if (nextVal.endsWith('ए')) return nextVal.slice(0, -1) + 'ऐ';
+  } else if (mapped === 'ै') {
+    if (nextVal.endsWith('आ')) return nextVal.slice(0, -1) + 'औ';
+  } else if (mapped === 'ॅ') {
+    if (nextVal.endsWith('आ')) return nextVal.slice(0, -1) + 'ऑ';
+  } else if (mapped === 'फ' && nextVal.endsWith('उ')) {
+    return nextVal.slice(0, -1) + 'ऊ';
+  }
+
+  nextVal += mapped;
+
+  // If pending 'ि' (f) and we just typed a full consonant (not ending with halant), attach 'ि'
+  if (pendingShortI && !nextVal.endsWith('्')) {
+    nextVal += 'ि';
+    pendingShortI = false;
+  }
+  return nextVal;
+}
+
+function flushShortI(val) {
+  if (pendingShortI && !val.endsWith('्')) {
+    pendingShortI = false;
+    return val + 'ि';
+  }
+  return val;
+}
+
+function applyInscriptInput(currentVal, key) {
+  const mapped = (key in INSCRIPT_SHIFT) ? INSCRIPT_SHIFT[key] : INSCRIPT_NORMAL[key];
+  if (mapped === undefined) return currentVal;
+  return currentVal + mapped;
+}
+
+function populateLessons() {
+  lessonSelect.innerHTML = '';
+  LESSONS[currentMode].forEach((lesson, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = lesson.title;
+    lessonSelect.appendChild(opt);
+  });
+  if (customText) {
+    const opt = document.createElement('option');
+    opt.value = 'custom';
+    opt.textContent = '★ Custom Paragraph';
+    lessonSelect.appendChild(opt);
+  }
+  lessonSelect.value = customText ? 'custom' : String(currentLessonIdx);
+}
+
+function loadLesson() {
+  stopTimer();
+  const text = (lessonSelect.value === 'custom' && customText)
+    ? customText
+    : LESSONS[currentMode][parseInt(lessonSelect.value, 10) || 0].text;
+
+  words = text.trim().split(/\s+/).filter(Boolean);
+  wordStates = words.map(() => 'pending');
+  typedHistory = [];
+  currentIndex = 0;
+  started = false;
+  paused = false;
+  finished = false;
+  pendingShortI = false;
+  totalKeystrokes = 0;
+
+  totalSeconds = parseInt(timerSelect.value, 10);
+  remainingSeconds = totalSeconds;
+  elapsedSeconds = 0;
+
+  typingInput.value = '';
+  typingInput.disabled = false;
+  typingInput.classList.remove('mismatch');
+  document.getElementById('btnPause').textContent = 'Pause';
+
+  renderPassage();
+  updateStats();
+  renderVK();
+  typingInput.focus();
+}
+
+function renderPassage() {
+  passageBox.innerHTML = '';
+  words.forEach((w, idx) => {
+    const span = document.createElement('span');
+    span.className = 'word';
+    span.id = 'word-' + idx;
+    span.textContent = w;
+    if (idx === currentIndex) span.classList.add('active');
+    else if (wordStates[idx] === 'correct') span.classList.add('correct');
+    else if (wordStates[idx] === 'wrong') span.classList.add('wrong');
+    passageBox.appendChild(span);
+  });
+  scrollToActiveWord();
+}
+
+function scrollToActiveWord() {
+  const el = document.getElementById('word-' + currentIndex);
+  if (el) {
+    const boxRect = passageBox.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (elRect.bottom > boxRect.bottom - 18 || elRect.top < boxRect.top + 10) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function startTimerIfNeeded() {
+  if (started || finished) return;
+  started = true;
+  timerInterval = setInterval(() => {
+    if (paused || finished) return;
+    elapsedSeconds++;
+    if (totalSeconds > 0) {
+      remainingSeconds--;
+      if (remainingSeconds <= 0) {
+        remainingSeconds = 0;
+        updateStats();
+        finishTest();
+        return;
+      }
+    }
+    updateStats();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateStats() {
+  statTimer.textContent = totalSeconds > 0 ? formatTime(remainingSeconds) : formatTime(elapsedSeconds);
+  const correctCount = wordStates.filter(s => s === 'correct').length;
+  const wrongCount = wordStates.filter(s => s === 'wrong').length;
+  const attempted = correctCount + wrongCount;
+  const mins = Math.max(elapsedSeconds / 60, 1 / 60);
+  const grossWpm = started ? Math.round(attempted / mins) : 0;
+  const netWpm = started ? Math.max(0, Math.round((correctCount) / mins)) : 0;
+  const acc = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 100;
+
+  statWpm.textContent = netWpm;
+  statAcc.textContent = acc + '%';
+  statCorrect.textContent = correctCount;
+  statWrong.textContent = wrongCount;
+  return { grossWpm, netWpm, acc, correctCount, wrongCount };
+}
+
+function checkLiveMismatch() {
+  const expected = words[currentIndex] || '';
+  const typed = typingInput.value;
+  const activeEl = document.getElementById('word-' + currentIndex);
+  const isMismatch = typed.length > 0 && !expected.startsWith(typed);
+  typingInput.classList.toggle('mismatch', isMismatch);
+  if (activeEl) activeEl.classList.toggle('typing-error', isMismatch);
+}
+
+function submitCurrentWord() {
+  if (finished || paused) return;
+  const raw = typingInput.value.trim();
+  if (!raw && !pendingShortI) return;
+  const typed = raw;
+  const expected = words[currentIndex];
+  const isCorrect = (typed === expected);
+
+  wordStates[currentIndex] = isCorrect ? 'correct' : 'wrong';
+  typedHistory.push({ expected, typed, isCorrect });
+
+  const prevEl = document.getElementById('word-' + currentIndex);
+  if (prevEl) {
+    prevEl.classList.remove('active', 'typing-error');
+    prevEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  }
+
+  currentIndex++;
+  typingInput.value = '';
+  pendingShortI = false;
+  typingInput.classList.remove('mismatch');
+
+  if (currentIndex >= words.length) {
+    updateStats();
+    finishTest();
+    return;
+  }
+
+  const nextEl = document.getElementById('word-' + currentIndex);
+  if (nextEl) nextEl.classList.add('active');
+  scrollToActiveWord();
+  updateStats();
+}
+
+function finishTest() {
+  if (finished) return;
+  finished = true;
+  stopTimer();
+  typingInput.disabled = true;
+
+  const stats = updateStats();
+  document.getElementById('resNetWpm').textContent = stats.netWpm + ' WPM';
+  document.getElementById('resGrossWpm').textContent = stats.grossWpm + ' WPM';
+  document.getElementById('resAcc').textContent = stats.acc + '%';
+  document.getElementById('resWords').textContent = stats.correctCount + ' / ' + stats.wrongCount;
+
+  const mistakes = typedHistory.filter(item => !item.isCorrect);
+  const mistakeSec = document.getElementById('mistakeSection');
+  if (mistakes.length === 0) {
+    mistakeSec.innerHTML = '<p style="color:#15803d;font-weight:700;">Zero wrong words! Great accuracy.</p>';
+  } else {
+    let html = '<h3 style="margin:8px 0 4px;font-size:15px;">Wrong Words Review (' + mistakes.length + ')</h3>';
+    html += '<table><thead><tr><th>#</th><th>Expected Word</th><th>You Typed</th></tr></thead><tbody>';
+    mistakes.forEach((m, i) => {
+      html += '<tr><td>' + (i + 1) + '</td><td class="exp">' + escapeHtml(m.expected) + '</td><td class="err">' + escapeHtml(m.typed) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    mistakeSec.innerHTML = html;
+  }
+  document.getElementById('resultModal').classList.add('open');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Physical / OTG Keyboard Handler
+typingInput.addEventListener('keydown', (e) => {
+  if (finished || paused) { e.preventDefault(); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    startTimerIfNeeded();
+    submitCurrentWord();
+    return;
+  }
+
+  if (e.key === 'Backspace') {
+    if (pendingShortI) {
+      e.preventDefault();
+      pendingShortI = false;
+    }
+    return;
+  }
+
+  if (currentMode === 'english' || !chkBuiltinEngine.checked) {
+    if (e.key.length === 1) {
+      startTimerIfNeeded();
+      totalKeystrokes++;
+    }
+    return;
+  }
+
+  // Hindi Remington GAIL or Inscript remapping for printable single-char keys
+  if (e.key.length === 1) {
+    const inMap = (currentMode === 'gail')
+      ? (e.key in GAIL_NORMAL || e.key in GAIL_SHIFT)
+      : (e.key in INSCRIPT_NORMAL || e.key in INSCRIPT_SHIFT);
+    if (inMap) {
+      e.preventDefault();
+      startTimerIfNeeded();
+      totalKeystrokes++;
+      typingInput.value = (currentMode === 'gail')
+        ? applyGailInput(typingInput.value, e.key)
+        : applyInscriptInput(typingInput.value, e.key);
+      checkLiveMismatch();
+    }
+  }
+});
+
+// Native mobile keyboard / space input fallback
+typingInput.addEventListener('input', () => {
+  if (finished || paused) return;
+  startTimerIfNeeded();
+  if (typingInput.value.endsWith(' ')) {
+    typingInput.value = typingInput.value.slice(0, -1);
+    submitCurrentWord();
+    return;
+  }
+  checkLiveMismatch();
+});
+
+// Mode Tabs
+document.querySelectorAll('.mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+    currentLessonIdx = 0;
+    customText = null;
+    populateLessons();
+    loadLesson();
+  });
+});
+
+lessonSelect.addEventListener('change', () => {
+  if (lessonSelect.value !== 'custom') currentLessonIdx = parseInt(lessonSelect.value, 10);
+  loadLesson();
+});
+
+timerSelect.addEventListener('change', () => loadLesson());
+
+document.getElementById('btnReset').addEventListener('click', () => loadLesson());
+document.getElementById('btnFinish').addEventListener('click', () => finishTest());
+
+document.getElementById('btnPause').addEventListener('click', (e) => {
+  if (!started || finished) return;
+  paused = !paused;
+  e.target.textContent = paused ? 'Resume' : 'Pause';
+  typingInput.disabled = paused;
+  if (!paused) typingInput.focus();
+});
+
+// Virtual Keyboard Reference & Tap-to-Type
+function renderVK() {
+  const vkRows = document.getElementById('vkRows');
+  vkRows.innerHTML = '';
+  const title = currentMode === 'gail'
+    ? 'Remington GAIL Map (Tap any key to insert)'
+    : currentMode === 'inscript'
+      ? 'Hindi Inscript Map (Tap any key to insert)'
+      : 'English QWERTY Map';
+  document.getElementById('vkTitle').textContent = title;
+
+  VK_ROWS_DEF.forEach(row => {
+    const rDiv = document.createElement('div');
+    rDiv.className = 'vk-row';
+    row.forEach(k => {
+      const sk = SHIFT_PAIR[k] || k.toUpperCase();
+      let mainChar = vkShift ? sk : k;
+      let subChar = vkShift ? k : sk;
+      if (currentMode === 'gail') {
+        mainChar = vkShift ? (GAIL_SHIFT[sk] || sk) : (GAIL_NORMAL[k] || k);
+        subChar = vkShift ? (GAIL_NORMAL[k] || '') : (GAIL_SHIFT[sk] || '');
+      } else if (currentMode === 'inscript') {
+        mainChar = vkShift ? (INSCRIPT_SHIFT[sk] || sk) : (INSCRIPT_NORMAL[k] || k);
+        subChar = vkShift ? (INSCRIPT_NORMAL[k] || '') : (INSCRIPT_SHIFT[sk] || '');
+      }
+      const btn = document.createElement('div');
+      btn.className = 'vk-key';
+      btn.innerHTML = '<span class="k-en">' + escapeHtml(vkShift ? sk : k) + '</span>'
+        + '<span class="k-hi">' + escapeHtml(mainChar) + '</span>'
+        + '<span class="k-sh">' + escapeHtml(subChar) + '</span>';
+      btn.addEventListener('click', () => {
+        if (finished || paused) return;
+        startTimerIfNeeded();
+        const keyToSend = vkShift ? sk : k;
+        if (currentMode === 'gail') typingInput.value = applyGailInput(typingInput.value, keyToSend);
+        else if (currentMode === 'inscript') typingInput.value = applyInscriptInput(typingInput.value, keyToSend);
+        else typingInput.value += keyToSend;
+        checkLiveMismatch();
+        typingInput.focus();
+      });
+      rDiv.appendChild(btn);
+    });
+    vkRows.appendChild(rDiv);
+  });
+
+  // Space & Backspace row
+  const actRow = document.createElement('div');
+  actRow.className = 'vk-row';
+  const sp = document.createElement('div');
+  sp.className = 'vk-key';
+  sp.style.maxWidth = '240px';
+  sp.innerHTML = '<span class="k-hi">SPACE (Next Word)</span>';
+  sp.addEventListener('click', () => { submitCurrentWord(); typingInput.focus(); });
+  const bs = document.createElement('div');
+  bs.className = 'vk-key';
+  bs.style.maxWidth = '110px';
+  bs.innerHTML = '<span class="k-hi">⌫ Back</span>';
+  bs.addEventListener('click', () => {
+    typingInput.value = typingInput.value.slice(0, -1);
+    checkLiveMismatch();
+    typingInput.focus();
+  });
+  actRow.appendChild(sp);
+  actRow.appendChild(bs);
+  vkRows.appendChild(actRow);
+}
+
+document.getElementById('btnToggleVK').addEventListener('click', (e) => {
+  const box = document.getElementById('vkContainer');
+  box.classList.toggle('show');
+  e.target.classList.toggle('active', box.classList.contains('show'));
+});
+
+document.getElementById('btnShiftToggle').addEventListener('click', (e) => {
+  vkShift = !vkShift;
+  e.target.textContent = vkShift ? 'Shift: ON' : 'Shift: OFF';
+  e.target.classList.toggle('active', vkShift);
+  renderVK();
+});
+
+// Result modal buttons
+document.getElementById('btnCloseResult').addEventListener('click', () => {
+  document.getElementById('resultModal').classList.remove('open');
+});
+document.getElementById('btnTryAgain').addEventListener('click', () => {
+  document.getElementById('resultModal').classList.remove('open');
+  loadLesson();
+});
+
+// Custom text modal buttons
+document.getElementById('btnCustom').addEventListener('click', () => {
+  document.getElementById('customModal').classList.add('open');
+});
+document.getElementById('btnCancelCustom').addEventListener('click', () => {
+  document.getElementById('customModal').classList.remove('open');
+});
+document.getElementById('btnApplyCustom').addEventListener('click', () => {
+  const val = document.getElementById('customTextArea').value.trim();
+  if (!val) return;
+  customText = val;
+  populateLessons();
+  lessonSelect.value = 'custom';
+  document.getElementById('customModal').classList.remove('open');
+  loadLesson();
+});
+
+// Init
+populateLessons();
+loadLesson();
+</script>
+</body>
+</html>
